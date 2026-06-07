@@ -18,6 +18,31 @@ export const msg = {
   progress: (t: ArtifactType): string =>
     `Still working on your ${label(t)} — almost there. 🛠️`,
 
+  // Sent once the Agent has accepted the build and returned a live link. The
+  // link updates in real time as the Agent works.
+  buildStarted: (t: ArtifactType, url: string): string =>
+    url
+      ? `🛠️ Here's your live link — it builds in real time, so refresh to watch your ${label(t)} come together:\n${url}`
+      : `🛠️ Building your ${label(t)} now — I'll send the link the moment it's ready.`,
+
+  reviseStarted: (t: ArtifactType, url: string): string =>
+    url
+      ? `🛠️ Updating your ${label(t)} live — follow along here:\n${url}`
+      : `🛠️ Updating your ${label(t)} now…`,
+
+  // Staged "still working" updates streamed while the Agent builds, so the user
+  // sees progress instead of silence.
+  buildProgress: (t: ArtifactType): string[] => [
+    `⏳ Working on your ${label(t)} — generating the content and layout…`,
+    `🎨 Styling it and wiring everything together…`,
+    `✨ Adding the finishing touches…`,
+  ],
+
+  buildLikelyReady: (t: ArtifactType, url: string): string =>
+    url
+      ? `✅ Your ${label(t)} should be ready now — take a look:\n${url}\n\nWant changes? Just text me what to tweak.`
+      : `✅ Your ${label(t)} should be ready now! Text me any changes you'd like.`,
+
   categoryQuestion: (): string =>
     `Quick question so I build the right thing — what should this be?\n` +
     `Reply with one: slides, animation, app, or mobile app.`,

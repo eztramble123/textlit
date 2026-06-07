@@ -1,5 +1,6 @@
 import { newId } from "../ids.ts";
 import type { Logger } from "../logger.ts";
+import type { ArtifactType } from "../domain/types.ts";
 import { msg } from "../domain/messages.ts";
 import type { ReplitAdapter, ReplitMutationResult } from "../replit/types.ts";
 import type { Job, Project, Store } from "../store/types.ts";
@@ -19,6 +20,7 @@ export interface JobWorkerDeps {
   timeoutMs: number;
   pollMs: number;
   progressAfterMs?: number;
+  stageIntervalMs?: number;
   workerId?: string;
 }
 
@@ -34,6 +36,7 @@ export class JobWorker {
   private timeoutMs: number;
   private pollMs: number;
   private progressAfterMs: number;
+  private stageIntervalMs: number;
   readonly workerId: string;
 
   private running = false;
@@ -47,6 +50,7 @@ export class JobWorker {
     this.timeoutMs = deps.timeoutMs;
     this.pollMs = deps.pollMs;
     this.progressAfterMs = deps.progressAfterMs ?? 15_000;
+    this.stageIntervalMs = deps.stageIntervalMs ?? 30_000;
     this.workerId = deps.workerId ?? newId("worker");
   }
 
@@ -172,8 +176,14 @@ export class JobWorker {
     log: Logger,
   ): Promise<void> {
     if (result.outcome === "success") {
+      // The Replit Agent builds asynchronously: a "building" result means the
+      // request was accepted and the shareUrl is live but still filling in. We
+      // send the link now and stream staged progress, rather than claiming it's
+      // already done (which is why an immediately-opened link "isn't the project
+      // yet"). The fake/instant adapter reports building=false → done now.
+      const building = result.building === true;
       const updated = await this.store.updateProject(project.id, {
-        status: "ready",
+        status: building ? "building" : "ready",
         replitRef: result.projectRef ?? project.replitRef,
         title: result.title ?? project.title,
         shareUrl: result.shareUrl ?? project.shareUrl,
@@ -191,8 +201,20 @@ export class JobWorker {
           title: result.title,
         },
       });
-      log.info("job succeeded", { shareUrl: updated.shareUrl });
-      await this.notifier.completion(updated.ownerId, updated);
+
+      const url = updated.shareUrl ?? "";
+      if (building) {
+        log.info("job kicked off async build", { shareUrl: url });
+        const started =
+          job.type === "revise"
+            ? msg.reviseStarted(job.artifactType, url)
+            : msg.buildStarted(job.artifactType, url);
+        await this.notifier.text(updated.ownerId, started);
+        this.scheduleStagedProgress(updated.ownerId, job.artifactType, url);
+      } else {
+        log.info("job succeeded", { shareUrl: url });
+        await this.notifier.completion(updated.ownerId, updated);
+      }
       return;
     }
 
@@ -217,5 +239,18 @@ export class JobWorker {
     });
     log.warn("job failed", { error: result.error, retriable: result.retriable });
     await this.notifier.text(project.ownerId, msg.failure(job.artifactType));
+  }
+
+  // Streams "still working" updates at intervals while the Agent builds, ending
+  // with a "should be ready" nudge. Fire-and-forget with unref'd timers so it
+  // never blocks the worker or keeps the process alive on its own.
+  private scheduleStagedProgress(toId: string, type: ArtifactType, url: string): void {
+    const stages = msg.buildProgress(type);
+    const schedule = (text: string, step: number) => {
+      const t = setTimeout(() => void this.notifier.text(toId, text), step * this.stageIntervalMs);
+      if (typeof t === "object" && "unref" in t) t.unref();
+    };
+    stages.forEach((text, i) => schedule(text, i + 1));
+    schedule(msg.buildLikelyReady(type, url), stages.length + 1);
   }
 }

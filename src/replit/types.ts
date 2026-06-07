@@ -17,6 +17,10 @@ export interface ReplitMutationResult {
   shareUrl?: string;
   error?: string;
   retriable?: boolean; // only meaningful when outcome === "failed"
+  // True when the Agent accepted the request and is still building
+  // asynchronously (e.g. phase="creating"). The shareUrl is live and shows
+  // progress; there is no completion callback, so we reply with the link now.
+  building?: boolean;
 }
 
 export interface CreateInput {

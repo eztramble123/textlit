@@ -174,12 +174,17 @@ const extract = (result: any): Omit<ReplitMutationResult, "outcome"> => {
     }
   }
   const merged = Object.assign({}, ...candidates.reverse());
+  // The Agent builds asynchronously; any non-terminal phase (e.g. "creating")
+  // means the build is still in progress and the link will keep filling in.
+  const phase = typeof merged.phase === "string" ? merged.phase.toLowerCase() : "";
+  const TERMINAL = ["complete", "completed", "done", "ready", "deployed", "finished", "success"];
   return {
     projectRef: merged.projectRef ?? merged.replId ?? merged.app_id ?? merged.id ?? merged.appId,
     title: merged.title ?? merged.name ?? merged.userSpecifiedAppName,
-    summary: merged.summary ?? merged.description ?? merged.phase,
+    summary: merged.summary ?? merged.description,
     previewImageUrl: merged.previewImageUrl ?? merged.preview ?? merged.screenshot,
     shareUrl: merged.shareUrl ?? merged.replUrl ?? merged.url ?? merged.deploymentUrl,
+    building: phase !== "" && !TERMINAL.includes(phase),
   };
 };
 

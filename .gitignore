@@ -7,3 +7,5 @@ dist/
 coverage/
 .replit_history
 .replit_oauth.json
+smoke.ts
+diag-send.ts

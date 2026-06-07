@@ -1,4 +1,5 @@
 import pkg from "pg";
+import { makePool } from "./pgPool.ts";
 import { newId } from "../ids.ts";
 import type { DeliveryUpdate } from "../domain/types.ts";
 import type {
@@ -60,7 +61,7 @@ export class PostgresStore implements Store {
   private pool: Pool;
 
   constructor(connectionString: string) {
-    this.pool = new Pool({ connectionString, max: 10 });
+    this.pool = makePool(connectionString);
   }
 
   async recordInboundOnce(input: {

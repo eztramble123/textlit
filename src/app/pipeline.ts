@@ -39,6 +39,10 @@ export class InboundPipeline {
     this.logger = deps.logger;
   }
 
+  private sendText(toId: string, body: string): void {
+    void this.notifier.text(toId, body);
+  }
+
   async handleInbound(message: NormalizedInbound): Promise<PipelineResult> {
     // 1) Authorization: initial release serves only the owner's iPhone.
     if (message.senderId !== this.config.ownerPhone) {
@@ -77,7 +81,7 @@ export class InboundPipeline {
 
     // Empty message with no pending context — nudge.
     if (text.length === 0) {
-      await this.notifier.text(ownerId, msg.help());
+      this.sendText(ownerId, msg.help());
       return "empty";
     }
 
@@ -99,11 +103,11 @@ export class InboundPipeline {
   ): Promise<string> {
     switch (cmd.kind) {
       case "help":
-        await this.notifier.text(ownerId, msg.help());
+        this.sendText(ownerId, msg.help());
         return "help";
       case "projects": {
         const projects = await this.store.listProjects(ownerId);
-        await this.notifier.text(ownerId, msg.projectsList(projects));
+        this.sendText(ownerId, msg.projectsList(projects));
         return "projects";
       }
       case "status":
@@ -115,7 +119,7 @@ export class InboundPipeline {
           activeProjectId: null,
           pending: { kind: "none" },
         });
-        await this.notifier.text(ownerId, msg.newStarted());
+        this.sendText(ownerId, msg.newStarted());
         return "new";
     }
   }
@@ -123,16 +127,16 @@ export class InboundPipeline {
   private async handleStatus(ownerId: string): Promise<string> {
     const state = await this.store.getOwnerState(ownerId);
     if (!state.activeProjectId) {
-      await this.notifier.text(ownerId, msg.noActiveProject());
+      this.sendText(ownerId, msg.noActiveProject());
       return "status_none";
     }
     const project = await this.store.getProject(state.activeProjectId);
     if (!project) {
-      await this.notifier.text(ownerId, msg.noActiveProject());
+      this.sendText(ownerId, msg.noActiveProject());
       return "status_none";
     }
     const jobs = await this.store.listJobsForProject(project.id);
-    await this.notifier.text(ownerId, msg.statusReport(project, jobs.at(-1) ?? null));
+    this.sendText(ownerId, msg.statusReport(project, jobs.at(-1) ?? null));
     return "status";
   }
 
@@ -151,14 +155,14 @@ export class InboundPipeline {
     }
 
     if (!target) {
-      await this.notifier.text(ownerId, msg.useNotFound(ref));
+      this.sendText(ownerId, msg.useNotFound(ref));
       return "use_not_found";
     }
     await this.store.setOwnerState(ownerId, {
       activeProjectId: target.id,
       pending: { kind: "none" },
     });
-    await this.notifier.text(ownerId, msg.useSwitched(target));
+    this.sendText(ownerId, msg.useSwitched(target));
     return "use";
   }
 
@@ -168,7 +172,7 @@ export class InboundPipeline {
     if (state.pending.kind !== "clarify_category") return "noop";
     const type = parseCategoryAnswer(message.text);
     if (!type) {
-      await this.notifier.text(message.senderId, msg.categoryQuestion());
+      this.sendText(message.senderId, msg.categoryQuestion());
       return "clarify_reprompt";
     }
     const prompt = state.pending.prompt;
@@ -181,13 +185,13 @@ export class InboundPipeline {
     if (state.pending.kind !== "confirm") return "noop";
     const answer = parseAffirmation(message.text);
     if (answer === null) {
-      await this.notifier.text(message.senderId, msg.confirmQuestion(state.pending.reason));
+      this.sendText(message.senderId, msg.confirmQuestion(state.pending.reason));
       return "confirm_reprompt";
     }
     const draft = state.pending.draft;
     await this.store.setOwnerState(message.senderId, { pending: { kind: "none" } });
     if (answer === "no") {
-      await this.notifier.text(message.senderId, msg.confirmCancelled());
+      this.sendText(message.senderId, msg.confirmCancelled());
       return "confirm_cancelled";
     }
     // Confirmed: enqueue the drafted action.
@@ -197,7 +201,7 @@ export class InboundPipeline {
     }
     const project = draft.projectId ? await this.store.getProject(draft.projectId) : null;
     if (!project) {
-      await this.notifier.text(message.senderId, msg.noActiveProject());
+      this.sendText(message.senderId, msg.noActiveProject());
       return "confirm_revise_missing";
     }
     await this.enqueueRevise(message.senderId, project, draft.prompt, message.providerMessageId);
@@ -212,7 +216,7 @@ export class InboundPipeline {
       await this.store.setOwnerState(message.senderId, {
         pending: { kind: "clarify_category", prompt: text, originMessageId: message.providerMessageId },
       });
-      await this.notifier.text(message.senderId, msg.categoryQuestion());
+      this.sendText(message.senderId, msg.categoryQuestion());
       return "clarify";
     }
     return this.createWithType(message, classification.type, text);
@@ -232,7 +236,7 @@ export class InboundPipeline {
           draft: { type: "create", artifactType: type, prompt, originMessageId: message.providerMessageId },
         },
       });
-      await this.notifier.text(message.senderId, msg.confirmQuestion(confirm.reason));
+      this.sendText(message.senderId, msg.confirmQuestion(confirm.reason));
       return "confirm_required";
     }
     await this.enqueueCreate(message.senderId, type, prompt, message.providerMessageId);
@@ -256,7 +260,7 @@ export class InboundPipeline {
           },
         },
       });
-      await this.notifier.text(message.senderId, msg.confirmQuestion(confirm.reason));
+      this.sendText(message.senderId, msg.confirmQuestion(confirm.reason));
       return "confirm_required";
     }
     await this.enqueueRevise(message.senderId, project, prompt, message.providerMessageId);
@@ -289,7 +293,7 @@ export class InboundPipeline {
       idempotencyKey: idempotencyKey(originMessageId, "create"),
       originMessageId,
     });
-    await this.notifier.text(ownerId, msg.ackCreate(type));
+    this.sendText(ownerId, msg.ackCreate(type));
     this.logger.info("enqueued create", { projectId: project.id, type });
     return project;
   }
@@ -310,7 +314,7 @@ export class InboundPipeline {
       idempotencyKey: idempotencyKey(originMessageId, "revise"),
       originMessageId,
     });
-    await this.notifier.text(ownerId, msg.ackRevise(project.artifactType));
+    this.sendText(ownerId, msg.ackRevise(project.artifactType));
     this.logger.info("enqueued revise", { projectId: project.id });
   }
 }

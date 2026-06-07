@@ -65,6 +65,7 @@ test("create calls Replit's documented create_app_from_prompt tool", async () =>
   assert.equal(result.outcome, "success");
   assert.equal(result.projectRef, "d44d994b-96e1-4a1c-8085-88401b870a9a");
   assert.equal(result.shareUrl, "https://replit.com/@textlit/App-Name");
+  assert.equal(result.building, true);
 
   const call = calls.find((c) => c.method === "tools/call")!;
   assert.equal(call.headers.get("authorization"), "Bearer test-token");
@@ -103,4 +104,3 @@ test("revise calls Replit's documented update_app_using_prompt tool", async () =
     },
   });
 });
-

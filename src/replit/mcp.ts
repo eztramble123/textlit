@@ -188,11 +188,17 @@ const extract = (result: any): Omit<ReplitMutationResult, "outcome"> => {
   };
 };
 
+// Maps Textlit artifact types to Replit Agent `app_stack` enum values.
 const STACK_BY_ARTIFACT: Record<ArtifactType, string> = {
   slides: "slides",
   animation: "animation",
   app: "react_website",
   mobile_app: "mobile_app",
+  game: "3d_game",
+  document: "document",
+  spreadsheet: "spreadsheet",
+  dataviz: "data_visualization",
+  design: "design",
 };
 
 const revisionArgs = (projectRef: string, prompt: string): Record<string, unknown> => ({

@@ -44,8 +44,8 @@ export const msg = {
       : `✅ Your ${label(t)} should be ready now! Text me any changes you'd like.`,
 
   categoryQuestion: (): string =>
-    `Quick question so I build the right thing — what should this be?\n` +
-    `Reply with one: slides, animation, app, or mobile app.`,
+    `Quick question so I build the right thing — what kind of thing is it?\n` +
+    `e.g. website, app, game, presentation, animation, document, spreadsheet, chart, or design.`,
 
   confirmQuestion: (reason: string): string =>
     `${reason}. Want me to go ahead?\nReply YES to proceed or NO to cancel.`,
@@ -106,7 +106,7 @@ export const msg = {
   newStarted: (): string => `Fresh start! What would you like me to build?`,
 
   help: (): string =>
-    `I turn your ideas into presentations, animations, websites, and apps — just text me what you want.\n\n` +
+    `I turn your ideas into presentations, animations, websites, apps, games, documents, spreadsheets, charts, and designs — just text me what you want.\n\n` +
     `Optional controls:\n` +
     `• NEW — start a new creation\n` +
     `• PROJECTS — list your creations\n` +

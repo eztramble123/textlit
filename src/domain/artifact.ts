@@ -34,6 +34,79 @@ const RULES: Rule[] = [
     ],
   },
   {
+    type: "game",
+    phrases: [
+      ["3d game", 6],
+      ["video game", 6],
+      ["arcade game", 6],
+      ["puzzle game", 6],
+      ["multiplayer game", 6],
+      ["snake game", 6],
+      ["platformer", 5],
+      ["game", 5],
+      ["arcade", 4],
+      ["shooter", 4],
+      ["rpg", 4],
+    ],
+  },
+  {
+    type: "spreadsheet",
+    phrases: [
+      ["spreadsheet", 6],
+      ["google sheets", 5],
+      ["google sheet", 5],
+      ["excel", 5],
+    ],
+  },
+  {
+    type: "document",
+    phrases: [
+      ["cover letter", 6],
+      ["white paper", 6],
+      ["resume", 6],
+      ["document", 5],
+      ["essay", 5],
+      ["contract", 5],
+      ["ebook", 5],
+      ["cv", 4],
+      ["newsletter", 4],
+      ["proposal", 4],
+      ["report", 3],
+    ],
+  },
+  {
+    type: "dataviz",
+    phrases: [
+      ["data visualization", 6],
+      ["data viz", 6],
+      ["bar chart", 6],
+      ["pie chart", 6],
+      ["line chart", 6],
+      ["line graph", 6],
+      ["scatter plot", 6],
+      ["infographic", 6],
+      ["heatmap", 5],
+      ["chart", 3],
+      ["visualize", 3],
+    ],
+  },
+  {
+    type: "design",
+    phrases: [
+      ["graphic design", 6],
+      ["business card", 6],
+      ["brand identity", 6],
+      ["social media graphic", 6],
+      ["logo", 6],
+      ["mockup", 5],
+      ["wireframe", 5],
+      ["poster", 5],
+      ["flyer", 5],
+      ["banner", 4],
+      ["illustration", 4],
+    ],
+  },
+  {
     type: "slides",
     phrases: [
       ["pitch deck", 5],
@@ -79,7 +152,6 @@ const RULES: Rule[] = [
       ["web page", 4],
       ["calculator", 5],
       ["dashboard", 4],
-      ["game", 5],
       ["to-do list", 4],
       ["todo list", 4],
       ["to do list", 4],
@@ -155,9 +227,16 @@ export const classifyArtifact = (rawText: string): Classification => {
 // the user). Returns null when the answer is unrecognizable.
 export const parseCategoryAnswer = (rawText: string): ArtifactType | null => {
   const t = rawText.trim().toLowerCase();
-  if (/^\s*1\b/.test(t) || /\bslide|present|deck|lesson|lecture|keynote\b/.test(t)) return "slides";
-  if (/^\s*2\b/.test(t) || /\banimat|explainer|cartoon|motion\b/.test(t)) return "animation";
-  if (/^\s*4\b/.test(t) || /\bmobile|iphone|ios|phone\b/.test(t)) return "mobile_app";
-  if (/^\s*3\b/.test(t) || /\bapp|web|site|game|tool|calculator|dashboard\b/.test(t)) return "app";
+  // Specific types first; the generic "app" check is last so "game"/"chart"/etc.
+  // win over the bare "app" fallback.
+  if (/^\s*1\b/.test(t) || /slide|present|deck|lesson|lecture|keynote|powerpoint/.test(t)) return "slides";
+  if (/^\s*2\b/.test(t) || /animat|explainer|cartoon|motion/.test(t)) return "animation";
+  if (/^\s*4\b/.test(t) || /mobile|iphone|ios/.test(t)) return "mobile_app";
+  if (/game|arcade|platformer/.test(t)) return "game";
+  if (/spreadsheet|excel|google sheet/.test(t)) return "spreadsheet";
+  if (/document|resume|essay|report|letter|\bdoc\b|\bpdf\b/.test(t)) return "document";
+  if (/chart|graph|visualiz|data ?viz|infographic/.test(t)) return "dataviz";
+  if (/design|logo|poster|flyer|mockup|wireframe|banner/.test(t)) return "design";
+  if (/^\s*3\b/.test(t) || /app|web|site|tool|calculator|dashboard/.test(t)) return "app";
   return null;
 };

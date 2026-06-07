@@ -12,6 +12,16 @@ const PREFACE: Record<ArtifactType, string> = {
     "Build a working web app that runs in the browser. Make it functional, responsive, and visually clean.",
   mobile_app:
     "Build a mobile-first app experience optimized for iPhone screen sizes, with touch-friendly controls and a native-feeling layout.",
+  game:
+    "Build a playable game that runs in the browser, with clear controls, a scoring/win condition, and smooth, responsive gameplay.",
+  document:
+    "Create a clean, well-structured document with clear headings and formatting, viewable in the browser.",
+  spreadsheet:
+    "Create a functional spreadsheet with sensible columns, formulas where helpful, and editable cells, viewable in the browser.",
+  dataviz:
+    "Create an interactive data visualization (charts/graphs) that is clear, labeled, and explorable in the browser.",
+  design:
+    "Create a polished visual design (e.g. logo, poster, or graphic) with strong layout, color, and typography, viewable in the browser.",
 };
 
 export const enrichPrompt = (artifactType: ArtifactType, prompt: string): string =>

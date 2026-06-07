@@ -12,7 +12,7 @@ CREATE TABLE IF NOT EXISTS projects (
   id            TEXT PRIMARY KEY,
   seq           BIGSERIAL,
   owner_id      TEXT NOT NULL,
-  artifact_type TEXT NOT NULL CHECK (artifact_type IN ('slides','animation','app','mobile_app')),
+  artifact_type TEXT NOT NULL CHECK (artifact_type IN ('slides','animation','app','mobile_app','game','document','spreadsheet','dataviz','design')),
   replit_ref    TEXT,
   title         TEXT,
   share_url     TEXT,

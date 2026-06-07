@@ -1,10 +1,21 @@
 // Channel-independent domain model. Nothing here knows about Sendblue or Replit;
 // adapters translate to/from these shapes.
 
-// The four creation kinds Textlit can produce. We avoid TS `enum` (not erasable)
-// in favor of a const tuple + union so the code runs under Node's native type
-// stripping with no build step.
-export const ARTIFACT_TYPES = ["slides", "animation", "app", "mobile_app"] as const;
+// The creation kinds Textlit can produce. Each maps to a Replit Agent
+// `app_stack` (see replit/mcp.ts). We avoid TS `enum` (not erasable) in favor of
+// a const tuple + union so the code runs under Node's native type stripping with
+// no build step.
+export const ARTIFACT_TYPES = [
+  "slides",
+  "animation",
+  "app",
+  "mobile_app",
+  "game",
+  "document",
+  "spreadsheet",
+  "dataviz",
+  "design",
+] as const;
 export type ArtifactType = (typeof ARTIFACT_TYPES)[number];
 
 export const ARTIFACT_LABELS: Record<ArtifactType, string> = {
@@ -12,6 +23,11 @@ export const ARTIFACT_LABELS: Record<ArtifactType, string> = {
   animation: "animation",
   app: "app",
   mobile_app: "mobile app",
+  game: "game",
+  document: "document",
+  spreadsheet: "spreadsheet",
+  dataviz: "data visualization",
+  design: "design",
 };
 
 // A message after it has been verified and normalized out of a provider payload.

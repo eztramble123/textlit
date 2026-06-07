@@ -58,12 +58,14 @@ test("SMS fallback on a delivery status is detected and recorded", async () => {
   assert.equal(delivery!.isSmsFallback, true);
 });
 
-test("all four artifact types route, build, and return a shareable URL", async () => {
+test("artifact types route, build, and return a shareable URL", async () => {
   const cases: Array<[string, string]> = [
     ["Make a lesson presentation about fractions", "slides"],
     ["Make an animated story about a brave fox", "animation"],
-    ["Build a snake game", "app"],
+    ["Build a snake game", "game"],
     ["Make a mobile app for my iphone to log workouts", "mobile_app"],
+    ["Build me a budget spreadsheet", "spreadsheet"],
+    ["Design a logo for my coffee shop", "design"],
   ];
   for (const [content, type] of cases) {
     const h = buildSendblueHarness();

@@ -34,7 +34,7 @@ test("duplicate webhooks trigger only one creation", async () => {
 test("ambiguous requests receive a category question and create nothing yet", async () => {
   const h = buildFakeHarness();
   await post(h, "make me something cool about dogs");
-  assert.match(h.provider.lastText()!, /slides, animation, app, or mobile app/i);
+  assert.match(h.provider.lastText()!, /website, app, game/i);
   assert.equal((await h.store.listProjects(OWNER)).length, 0);
   assert.equal((await h.store.getOwnerState(OWNER)).pending.kind, "clarify_category");
 });
@@ -89,7 +89,7 @@ test("capability questions answer help instead of revising the active project", 
   const jobs = await h.store.listJobsForProject(project!.id);
   assert.equal(jobs.length, 1);
   assert.equal(jobs[0]!.type, "create");
-  assert.match(h.provider.lastText()!, /presentations, animations, websites, and apps/i);
+  assert.match(h.provider.lastText()!, /presentations, animations, websites/i);
 });
 
 test("greetings answer immediately instead of revising the active project", async () => {

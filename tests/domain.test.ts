@@ -16,10 +16,19 @@ test("classifyArtifact routes animated explainers to animation", () => {
   assert.equal(c.type, "animation");
 });
 
-test("classifyArtifact routes websites/games/tools to app", () => {
-  for (const p of ["Build a tip calculator website", "make a snake game", "a to-do list tool"]) {
+test("classifyArtifact routes websites and tools to app", () => {
+  for (const p of ["Build a tip calculator website", "a to-do list tool"]) {
     assert.equal(classifyArtifact(p).type, "app", p);
   }
+});
+
+test("classifyArtifact routes the expanded creation types", () => {
+  assert.equal(classifyArtifact("make me a 3D game").type, "game");
+  assert.equal(classifyArtifact("make a snake game").type, "game");
+  assert.equal(classifyArtifact("build me a budget spreadsheet").type, "spreadsheet");
+  assert.equal(classifyArtifact("write me a resume").type, "document");
+  assert.equal(classifyArtifact("create a bar chart of sales data").type, "dataviz");
+  assert.equal(classifyArtifact("design a logo for my brand").type, "design");
 });
 
 test("classifyArtifact routes explicit iPhone requests to mobile_app", () => {

@@ -1,0 +1,26 @@
+# Replit configuration for Textlit.
+#
+# Local run uses Node's native TypeScript execution (no build step). Deployment
+# targets a Reserved VM so the durable worker and Postgres-backed queue keep
+# running continuously (Autoscale would suspend the worker between requests).
+
+run = "npm start"
+entrypoint = "src/index.ts"
+
+[nix]
+channel = "stable-24_11"
+
+[env]
+PORT = "3000"
+REPLIT_ADAPTER = "mcp"
+
+# Reserved VM: a single always-on instance runs the HTTP server + worker.
+[deployment]
+deploymentTarget = "vm"
+run = ["npm", "start"]
+
+# Boot migrations run automatically from src/index.ts when DATABASE_URL is set.
+
+[[ports]]
+localPort = 3000
+externalPort = 80

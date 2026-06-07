@@ -1,0 +1,87 @@
+import { ARTIFACT_LABELS } from "./types.ts";
+import type { ArtifactType } from "./types.ts";
+import type { Job, Project } from "../store/types.ts";
+
+// All user-facing copy lives here so the voice stays consistent and tests can
+// assert on it. Tone: consumer-friendly, no coding jargon (per positioning —
+// users don't need to know this touches Replit).
+
+const label = (t: ArtifactType): string => ARTIFACT_LABELS[t];
+
+export const msg = {
+  ackCreate: (t: ArtifactType): string =>
+    `On it — building your ${label(t)} now. I'll text you the moment it's ready. ✨`,
+
+  ackRevise: (t: ArtifactType): string =>
+    `Got it — updating your ${label(t)}. One sec…`,
+
+  progress: (t: ArtifactType): string =>
+    `Still working on your ${label(t)} — almost there. 🛠️`,
+
+  categoryQuestion: (): string =>
+    `Quick question so I build the right thing — what should this be?\n` +
+    `Reply with one: slides, animation, app, or mobile app.`,
+
+  confirmQuestion: (reason: string): string =>
+    `${reason}. Want me to go ahead?\nReply YES to proceed or NO to cancel.`,
+
+  confirmCancelled: (): string => `No problem — I won't do that. Anything else you'd like to build?`,
+
+  completion: (project: Project): string => {
+    const summary = project.lastSummary?.trim() || `Your ${label(project.artifactType)} is ready.`;
+    const link = project.shareUrl ? `\n\n${project.shareUrl}` : "";
+    return `✨ Your ${label(project.artifactType)} is ready!\n\n${summary}${link}`;
+  },
+
+  unknownOutcome: (t: ArtifactType): string =>
+    `I sent your ${label(t)} to the builder but didn't get a clear confirmation it finished. ` +
+    `To avoid creating a duplicate, I won't retry on my own. ` +
+    `Text STATUS to check, or say "try again" if you'd like me to.`,
+
+  failure: (t: ArtifactType): string =>
+    `Hmm — I couldn't finish your ${label(t)} this time. ` +
+    `Reply "try again" and I'll give it another go.`,
+
+  noActiveProject: (): string =>
+    `You don't have an active creation yet. Just text me what you'd like to build!`,
+
+  projectsList: (projects: Project[]): string => {
+    if (projects.length === 0) return `You don't have any creations yet. Text me an idea to start!`;
+    const lines = projects
+      .slice(0, 10)
+      .map((p, i) => {
+        const title = p.title?.trim() || `${label(p.artifactType)}`;
+        return `${i + 1}. ${title} — ${label(p.artifactType)} (${p.status})`;
+      })
+      .join("\n");
+    return `Your creations:\n${lines}\n\nReply "USE 1" (etc.) to switch.`;
+  },
+
+  statusReport: (project: Project, latest: Job | null): string => {
+    const head = `${project.title?.trim() || label(project.artifactType)} (${label(project.artifactType)}) — ${project.status}`;
+    const jobLine = latest ? `\nLatest action: ${latest.type} (${latest.status})` : "";
+    const link = project.shareUrl ? `\n${project.shareUrl}` : "";
+    return `${head}${jobLine}${link}`;
+  },
+
+  useSwitched: (project: Project): string =>
+    `Switched to "${project.title?.trim() || label(project.artifactType)}". ` +
+    `Send a message to revise it, or NEW to start something else.`,
+
+  useNotFound: (ref: string): string =>
+    `I couldn't find a creation matching "${ref}". Reply PROJECTS to see the list.`,
+
+  newStarted: (): string => `Fresh start! What would you like me to build?`,
+
+  help: (): string =>
+    `I turn your ideas into presentations, animations, websites, and apps — just text me what you want.\n\n` +
+    `Optional controls:\n` +
+    `• NEW — start a new creation\n` +
+    `• PROJECTS — list your creations\n` +
+    `• USE <number> — switch active creation\n` +
+    `• STATUS — check the current one`,
+
+  smsFallbackNotice: (): string =>
+    `Heads up — your last message came through as SMS (green bubble). ` +
+    `I'll keep working; some previews may not attach over SMS.`,
+};

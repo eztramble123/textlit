@@ -1,0 +1,29 @@
+{
+  "name": "textlit",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Text an idea. Get a presentation, animation, website, or working app. iMessage -> Replit creations.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/index.ts",
+    "dev": "node --env-file-if-exists=.env --watch src/index.ts",
+    "test": "node --test --test-reporter=spec",
+    "test:ci": "node --test",
+    "typecheck": "tsc --noEmit",
+    "db:migrate": "node --env-file-if-exists=.env src/store/migrate.ts",
+    "replit:auth": "node --env-file-if-exists=.env src/replit/auth-cli.ts",
+    "replit:verify": "node --env-file-if-exists=.env src/replit/verify.ts"
+  },
+  "dependencies": {
+    "pg": "^8.13.1",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.5",
+    "@types/pg": "^8.11.10",
+    "typescript": "^5.8.2"
+  }
+}

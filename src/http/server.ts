@@ -45,8 +45,10 @@ export const createHttpServer = (service: TextlitService, logger: Logger): Serve
     const path = new URL(req.url ?? "/", "http://localhost").pathname;
     const log = logger.child({ method, path });
     try {
-      if (method === "GET" && path === "/healthz") {
-        return sendJson(res, 200, { status: "ok" });
+      // Root + /healthz both return 200 so the platform health check (which pings
+      // "/") keeps the deployment alive instead of restart-looping on a 404.
+      if (method === "GET" && (path === "/" || path === "/healthz")) {
+        return sendJson(res, 200, { status: "ok", service: "textlit" });
       }
       if (method === "POST" && path === "/webhooks/sendblue/receive") {
         const raw = await readRawBody(req);

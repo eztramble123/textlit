@@ -1,9 +1,10 @@
 // Parsing for the optional project-control commands (NEW, PROJECTS, USE, STATUS)
 // and for yes/no answers to a scoped confirmation. Commands are recognized
-// case-insensitively at the start of the message so ordinary creation prompts
+// case-insensitively as whole-message controls so ordinary creation prompts
 // that merely contain these words are not hijacked.
 
 export type Command =
+  | { kind: "greeting" }
   | { kind: "new" }
   | { kind: "projects" }
   | { kind: "use"; ref: string }
@@ -21,6 +22,21 @@ const USE_RE = /^use\s+(\S+)$/i;
 export const parseCommand = (text: string): Command | null => {
   const whole = text.trim().replace(/[.!?]+$/, "");
   const lower = whole.toLowerCase();
+
+  if (
+    lower === "hi" ||
+    lower === "hello" ||
+    lower === "hey" ||
+    lower === "yo" ||
+    lower === "hi textlit" ||
+    lower === "hello textlit" ||
+    lower === "hey textlit" ||
+    lower === "hey there" ||
+    lower === "hello there" ||
+    lower === "good morning" ||
+    lower === "good afternoon" ||
+    lower === "good evening"
+  ) return { kind: "greeting" };
 
   if (
     lower === "new" ||

@@ -92,8 +92,24 @@ test("capability questions answer help instead of revising the active project", 
   assert.match(h.provider.lastText()!, /presentations, animations, websites, and apps/i);
 });
 
+test("greetings answer immediately instead of revising the active project", async () => {
+  const h = buildFakeHarness();
+  await post(h, "Make a presentation about whales");
+  const [project] = await h.store.listProjects(OWNER);
+
+  const res = await post(h, "hello");
+
+  assert.equal(res.body.action, "greeting");
+  const jobs = await h.store.listJobsForProject(project!.id);
+  assert.equal(jobs.length, 1);
+  assert.equal(jobs[0]!.type, "create");
+  assert.match(h.provider.lastText()!, /i'm here/i);
+});
+
 test("common control and meta messages stay off the slow Replit revision path", async () => {
   const cases: Array<[string, string]> = [
+    ["hello", "greeting"],
+    ["hey there", "greeting"],
     ["help me", "help"],
     ["what is the status?", "status"],
     ["is it ready?", "status"],
@@ -152,6 +168,25 @@ test("cancel clears pending clarification without creating a project", async () 
   const res = await post(h, "cancel");
 
   assert.equal(res.body.action, "cancel");
+  assert.equal((await h.store.getOwnerState(OWNER)).pending.kind, "none");
+  assert.equal((await h.store.listProjects(OWNER)).length, 0);
+});
+
+test("help and greetings escape pending clarification without creating a project", async () => {
+  const h = buildFakeHarness();
+  await post(h, "make me something about dogs");
+  assert.equal((await h.store.getOwnerState(OWNER)).pending.kind, "clarify_category");
+
+  const hello = await post(h, "hello");
+
+  assert.equal(hello.body.action, "greeting");
+  assert.equal((await h.store.getOwnerState(OWNER)).pending.kind, "none");
+  assert.equal((await h.store.listProjects(OWNER)).length, 0);
+
+  await post(h, "make me something about cats");
+  const help = await post(h, "help");
+
+  assert.equal(help.body.action, "help");
   assert.equal((await h.store.getOwnerState(OWNER)).pending.kind, "none");
   assert.equal((await h.store.listProjects(OWNER)).length, 0);
 });

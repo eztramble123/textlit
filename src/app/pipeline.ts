@@ -72,13 +72,13 @@ export class InboundPipeline {
     const state = await this.store.getOwnerState(ownerId);
     const cmd = parseCommand(text);
 
-    // Pending answers take priority over everything else.
-    if (state.pending.kind !== "none" && cmd?.kind === "cancel") return this.handleCommand(ownerId, cmd);
+    // Whole-message controls should stay instant even if a stale clarification
+    // or confirmation is pending. Category/yes-no answers still fall through.
+    if (cmd) return this.handleCommand(ownerId, cmd);
+
+    // Pending answers take priority over free-form creation/revision text.
     if (state.pending.kind === "confirm") return this.resolveConfirm(message, state);
     if (state.pending.kind === "clarify_category") return this.resolveClarify(message, state);
-
-    // Control commands (whole-message keywords / USE <token>).
-    if (cmd) return this.handleCommand(ownerId, cmd);
 
     // Empty message with no pending context — nudge.
     if (text.length === 0) {
@@ -102,7 +102,12 @@ export class InboundPipeline {
     ownerId: string,
     cmd: ReturnType<typeof parseCommand> & object,
   ): Promise<string> {
+    await this.store.setOwnerState(ownerId, { pending: { kind: "none" } });
+
     switch (cmd.kind) {
+      case "greeting":
+        this.sendText(ownerId, msg.greeting());
+        return "greeting";
       case "help":
         this.sendText(ownerId, msg.help());
         return "help";
@@ -123,7 +128,6 @@ export class InboundPipeline {
         this.sendText(ownerId, msg.newStarted());
         return "new";
       case "cancel":
-        await this.store.setOwnerState(ownerId, { pending: { kind: "none" } });
         this.sendText(ownerId, msg.cancelReceived());
         return "cancel";
     }

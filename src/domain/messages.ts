@@ -52,6 +52,9 @@ export const msg = {
 
   confirmCancelled: (): string => `No problem — I won't do that. Anything else you'd like to build?`,
 
+  greeting: (): string =>
+    `Hey — I'm here. Text me what you'd like to build, or send HELP to see what I can do.`,
+
   cancelReceived: (): string =>
     `Cancelled. I won't start anything new from that request. ` +
     `If a build is already running in Replit, it may still finish there. Text STATUS to check.`,

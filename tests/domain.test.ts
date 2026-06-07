@@ -58,6 +58,8 @@ test("parseCommand recognizes only whole-message control words", () => {
   assert.deepEqual(parseCommand("projects"), { kind: "projects" });
   assert.deepEqual(parseCommand("new"), { kind: "new" });
   assert.deepEqual(parseCommand("USE 2"), { kind: "use", ref: "2" });
+  assert.deepEqual(parseCommand("hello"), { kind: "greeting" });
+  assert.deepEqual(parseCommand("Hey Textlit!"), { kind: "greeting" });
   assert.deepEqual(parseCommand("help"), { kind: "help" });
   assert.deepEqual(parseCommand("What can you do?"), { kind: "help" });
   assert.deepEqual(parseCommand("How do I use this?"), { kind: "help" });
@@ -72,6 +74,7 @@ test("parseCommand does NOT hijack creation prompts", () => {
   assert.equal(parseCommand("Status dashboard for my startup"), null);
   assert.equal(parseCommand("Use AI to summarize my notes"), null);
   assert.equal(parseCommand("New years resolution tracker app"), null);
+  assert.equal(parseCommand("hello build me a website"), null);
 });
 
 test("parseAffirmation understands yes/no", () => {

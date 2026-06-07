@@ -20,11 +20,13 @@ const withServer = async (
   }
 };
 
-test("GET /healthz returns ok", async () => {
+test("GET /healthz and / return ok (platform health check)", async () => {
   await withServer(async (base) => {
-    const res = await fetch(`${base}/healthz`);
-    assert.equal(res.status, 200);
-    assert.deepEqual(await res.json(), { status: "ok" });
+    for (const path of ["/healthz", "/"]) {
+      const res = await fetch(`${base}${path}`);
+      assert.equal(res.status, 200, path);
+      assert.equal(((await res.json()) as { status: string }).status, "ok", path);
+    }
   });
 });
 

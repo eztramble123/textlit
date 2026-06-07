@@ -8,7 +8,8 @@ export type Command =
   | { kind: "projects" }
   | { kind: "use"; ref: string }
   | { kind: "status" }
-  | { kind: "help" };
+  | { kind: "help" }
+  | { kind: "cancel" };
 
 // Recognize a command only when the whole message is the control keyword (or
 // `USE <single-token>`). This deliberately avoids hijacking ordinary creation
@@ -21,11 +22,64 @@ export const parseCommand = (text: string): Command | null => {
   const whole = text.trim().replace(/[.!?]+$/, "");
   const lower = whole.toLowerCase();
 
-  if (lower === "new" || lower === "new project" || lower === "start over") return { kind: "new" };
-  if (lower === "projects" || lower === "project" || lower === "list" || lower === "my projects")
+  if (
+    lower === "new" ||
+    lower === "new project" ||
+    lower === "start new" ||
+    lower === "make a new project" ||
+    lower === "fresh start" ||
+    lower === "start over"
+  ) return { kind: "new" };
+  if (
+    lower === "projects" ||
+    lower === "project" ||
+    lower === "list" ||
+    lower === "my projects" ||
+    lower === "show projects" ||
+    lower === "list projects" ||
+    lower === "creations" ||
+    lower === "show my creations" ||
+    lower === "my creations"
+  )
     return { kind: "projects" };
-  if (lower === "status") return { kind: "status" };
-  if (lower === "help" || lower === "commands" || lower === "?") return { kind: "help" };
+  if (
+    lower === "status" ||
+    lower === "what is the status" ||
+    lower === "whats the status" ||
+    lower === "what's the status" ||
+    lower === "is it done" ||
+    lower === "is it ready" ||
+    lower === "are you done" ||
+    lower === "how is it going" ||
+    lower === "where is it" ||
+    lower === "progress" ||
+    lower === "link" ||
+    lower === "send me the link" ||
+    lower === "where is the link" ||
+    lower === "show link" ||
+    lower === "open it" ||
+    lower === "preview" ||
+    lower === "show preview"
+  ) return { kind: "status" };
+  if (
+    lower === "help" ||
+    lower === "help me" ||
+    lower === "commands" ||
+    lower === "?" ||
+    lower === "what can you do" ||
+    lower === "what do you do" ||
+    lower === "what can you make" ||
+    lower === "how does this work" ||
+    lower === "how do i use this" ||
+    lower === "what are your commands"
+  ) return { kind: "help" };
+  if (
+    lower === "cancel" ||
+    lower === "stop" ||
+    lower === "never mind" ||
+    lower === "nevermind" ||
+    lower === "abort"
+  ) return { kind: "cancel" };
 
   const use = USE_RE.exec(whole);
   if (use) return { kind: "use", ref: use[1]! };

@@ -30,12 +30,12 @@ export const msg = {
       ? `🛠️ Updating your ${label(t)} live — follow along here:\n${url}`
       : `🛠️ Updating your ${label(t)} now…`,
 
-  // Staged "still working" updates streamed while the Agent builds, so the user
-  // sees progress instead of silence.
+  // A single "still working" update while the Agent builds. Kept to one message
+  // on purpose: Sendblue's free shared plan rate-limits, so a 5-6 message stream
+  // per build backs up and arrives late/out of order. One nudge + the link + a
+  // "ready" message is enough without flooding the line.
   buildProgress: (t: ArtifactType): string[] => [
-    `⏳ Working on your ${label(t)} — generating the content and layout…`,
-    `🎨 Styling it and wiring everything together…`,
-    `✨ Adding the finishing touches…`,
+    `⏳ Still working on your ${label(t)} — generating and styling it…`,
   ],
 
   buildLikelyReady: (t: ArtifactType, url: string): string =>
@@ -51,6 +51,10 @@ export const msg = {
     `${reason}. Want me to go ahead?\nReply YES to proceed or NO to cancel.`,
 
   confirmCancelled: (): string => `No problem — I won't do that. Anything else you'd like to build?`,
+
+  cancelReceived: (): string =>
+    `Cancelled. I won't start anything new from that request. ` +
+    `If a build is already running in Replit, it may still finish there. Text STATUS to check.`,
 
   completion: (project: Project): string => {
     const summary = project.lastSummary?.trim() || `Your ${label(project.artifactType)} is ready.`;

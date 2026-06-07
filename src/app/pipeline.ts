@@ -70,13 +70,14 @@ export class InboundPipeline {
     const ownerId = message.senderId;
     const text = message.text.trim();
     const state = await this.store.getOwnerState(ownerId);
+    const cmd = parseCommand(text);
 
     // Pending answers take priority over everything else.
+    if (state.pending.kind !== "none" && cmd?.kind === "cancel") return this.handleCommand(ownerId, cmd);
     if (state.pending.kind === "confirm") return this.resolveConfirm(message, state);
     if (state.pending.kind === "clarify_category") return this.resolveClarify(message, state);
 
     // Control commands (whole-message keywords / USE <token>).
-    const cmd = parseCommand(text);
     if (cmd) return this.handleCommand(ownerId, cmd);
 
     // Empty message with no pending context — nudge.
@@ -121,6 +122,10 @@ export class InboundPipeline {
         });
         this.sendText(ownerId, msg.newStarted());
         return "new";
+      case "cancel":
+        await this.store.setOwnerState(ownerId, { pending: { kind: "none" } });
+        this.sendText(ownerId, msg.cancelReceived());
+        return "cancel";
     }
   }
 

@@ -59,6 +59,13 @@ test("parseCommand recognizes only whole-message control words", () => {
   assert.deepEqual(parseCommand("new"), { kind: "new" });
   assert.deepEqual(parseCommand("USE 2"), { kind: "use", ref: "2" });
   assert.deepEqual(parseCommand("help"), { kind: "help" });
+  assert.deepEqual(parseCommand("What can you do?"), { kind: "help" });
+  assert.deepEqual(parseCommand("How do I use this?"), { kind: "help" });
+  assert.deepEqual(parseCommand("Is it ready?"), { kind: "status" });
+  assert.deepEqual(parseCommand("Send me the link"), { kind: "status" });
+  assert.deepEqual(parseCommand("Show projects"), { kind: "projects" });
+  assert.deepEqual(parseCommand("Fresh start"), { kind: "new" });
+  assert.deepEqual(parseCommand("Cancel"), { kind: "cancel" });
 });
 
 test("parseCommand does NOT hijack creation prompts", () => {

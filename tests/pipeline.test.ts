@@ -78,6 +78,50 @@ test("follow-up messages revise the active project without changing its type", a
   assert.match(h.provider.lastText()!, /updating your app/i);
 });
 
+test("capability questions answer help instead of revising the active project", async () => {
+  const h = buildFakeHarness();
+  await post(h, "Make a presentation about whales");
+  const [project] = await h.store.listProjects(OWNER);
+
+  const res = await post(h, "What can you do?");
+
+  assert.equal(res.body.action, "help");
+  const jobs = await h.store.listJobsForProject(project!.id);
+  assert.equal(jobs.length, 1);
+  assert.equal(jobs[0]!.type, "create");
+  assert.match(h.provider.lastText()!, /presentations, animations, websites, and apps/i);
+});
+
+test("common control and meta messages stay off the slow Replit revision path", async () => {
+  const cases: Array<[string, string]> = [
+    ["help me", "help"],
+    ["what is the status?", "status"],
+    ["is it ready?", "status"],
+    ["how is it going?", "status"],
+    ["send me the link", "status"],
+    ["show preview", "status"],
+    ["show projects", "projects"],
+    ["list projects", "projects"],
+    ["show my creations", "projects"],
+    ["fresh start", "new"],
+    ["cancel", "cancel"],
+    ["stop", "cancel"],
+  ];
+
+  for (const [text, action] of cases) {
+    const h = buildFakeHarness();
+    await post(h, "Make a presentation about whales");
+    const [project] = await h.store.listProjects(OWNER);
+
+    const res = await post(h, text);
+
+    assert.equal(res.body.action, action, text);
+    const jobs = await h.store.listJobsForProject(project!.id);
+    assert.equal(jobs.length, 1, text);
+    assert.equal(jobs[0]!.type, "create", text);
+  }
+});
+
 test("scoped confirmation is required for payments, then proceeds on YES", async () => {
   const h = buildFakeHarness();
   await post(h, "build a website that takes Stripe payments");
@@ -98,6 +142,18 @@ test("confirmation can be declined and nothing is built", async () => {
   assert.match(h.provider.lastText()!, /won't do that/i);
   assert.equal((await h.store.listProjects(OWNER)).length, 0);
   assert.equal((await h.store.getOwnerState(OWNER)).pending.kind, "none");
+});
+
+test("cancel clears pending clarification without creating a project", async () => {
+  const h = buildFakeHarness();
+  await post(h, "make me something about dogs");
+  assert.equal((await h.store.getOwnerState(OWNER)).pending.kind, "clarify_category");
+
+  const res = await post(h, "cancel");
+
+  assert.equal(res.body.action, "cancel");
+  assert.equal((await h.store.getOwnerState(OWNER)).pending.kind, "none");
+  assert.equal((await h.store.listProjects(OWNER)).length, 0);
 });
 
 test("NEW clears the active creation so the next message starts fresh", async () => {

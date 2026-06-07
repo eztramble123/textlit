@@ -3,31 +3,34 @@ import { normalizePhone } from "../../config.ts";
 import type { DeliveryUpdate, NormalizedInbound } from "../../domain/types.ts";
 
 // Tolerant schema for Sendblue webhook payloads (inbound + status share a shape).
-// We `.passthrough()` unknown fields so Sendblue can evolve without breaking us,
-// and keep only what we depend on as typed.
+// CRITICAL: Sendblue sends many fields as JSON `null` (e.g. was_downgraded,
+// error_code, service), so every field is `.nullish()` (null OR undefined OR
+// missing). A stricter `.optional()` would reject the whole real payload and the
+// webhook would 400. `.passthrough()` keeps unknown fields so Sendblue can add
+// more without breaking us.
 export const SendblueWebhookSchema = z
   .object({
-    content: z.string().optional().default(""),
-    media_url: z.union([z.string(), z.array(z.string())]).optional(),
-    from_number: z.string().optional(),
-    to_number: z.string().optional(),
-    number: z.string().optional(),
-    sendblue_number: z.string().optional(),
-    message_handle: z.string().optional(),
-    is_outbound: z.boolean().optional(),
-    status: z.string().optional(),
-    error_code: z.union([z.string(), z.number()]).optional(),
-    error_message: z.string().optional(),
-    was_downgraded: z.boolean().optional(),
-    message_type: z.string().optional(),
-    service: z.string().optional(),
-    date_sent: z.string().optional(),
+    content: z.string().nullish(),
+    media_url: z.union([z.string(), z.array(z.string())]).nullish(),
+    from_number: z.string().nullish(),
+    to_number: z.string().nullish(),
+    number: z.string().nullish(),
+    sendblue_number: z.string().nullish(),
+    message_handle: z.string().nullish(),
+    is_outbound: z.boolean().nullish(),
+    status: z.string().nullish(),
+    error_code: z.union([z.string(), z.number()]).nullish(),
+    error_message: z.string().nullish(),
+    was_downgraded: z.boolean().nullish(),
+    message_type: z.string().nullish(),
+    service: z.string().nullish(),
+    date_sent: z.string().nullish(),
   })
   .passthrough();
 
 export type SendblueWebhook = z.infer<typeof SendblueWebhookSchema>;
 
-const toMediaArray = (v: string | string[] | undefined): string[] => {
+const toMediaArray = (v: string | string[] | null | undefined): string[] => {
   if (!v) return [];
   return (Array.isArray(v) ? v : [v]).filter((s) => s.trim().length > 0);
 };
@@ -59,6 +62,6 @@ export const normalizeStatus = (p: SendblueWebhook): DeliveryUpdate => ({
   status: (p.status ?? "UNKNOWN").toUpperCase(),
   isSmsFallback: isSmsFallback(p),
   errorCode: p.error_code != null ? String(p.error_code) : undefined,
-  errorMessage: p.error_message,
+  errorMessage: p.error_message ?? undefined,
   raw: p,
 });

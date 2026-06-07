@@ -89,3 +89,32 @@ test("provider parseStatus surfaces SMS fallback", () => {
   assert.equal(res.ok, true);
   if (res.ok) assert.equal(res.update.isSmsFallback, true);
 });
+
+test("real Sendblue payload with null fields parses (regression: 400 bug)", () => {
+  // Sendblue sends many fields as JSON null. The schema must accept them or the
+  // whole inbound webhook 400s and the user never gets a reply.
+  const provider = new SendblueChannelProvider(testConfig(), silentLogger);
+  const res = provider.verifyAndParseInbound(
+    signedRequest({
+      content: "make me a presentation about whales",
+      from_number: OWNER,
+      message_handle: "mh_real",
+      is_outbound: false,
+      was_downgraded: null,
+      error_code: null,
+      error_message: null,
+      error_reason: null,
+      service: null,
+      media_url: null,
+      send_style: "",
+      group_id: "",
+      participants: [],
+      opted_out: false,
+    }),
+  );
+  assert.equal(res.ok, true);
+  if (res.ok) {
+    assert.equal(res.message.text, "make me a presentation about whales");
+    assert.equal(res.message.senderId, OWNER);
+  }
+});

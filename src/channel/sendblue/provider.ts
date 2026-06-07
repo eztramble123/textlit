@@ -62,8 +62,17 @@ export class SendblueChannelProvider implements ChannelProvider {
       return { ok: false };
     }
     const parsed = SendblueWebhookSchema.safeParse(json);
-    if (!parsed.success) return { ok: false };
-    return { ok: true, payload: parsed.data };
+    if (parsed.success) return { ok: true, payload: parsed.data };
+    // Defense in depth: a real Sendblue payload should never be rejected. If the
+    // schema somehow still fails on an unexpected field type, fall back to the
+    // raw object — normalizeInbound reads every field defensively (?? defaults).
+    this.logger.warn("sendblue payload failed schema; using raw fallback", {
+      issues: parsed.error.issues.slice(0, 3),
+    });
+    if (json && typeof json === "object") {
+      return { ok: true, payload: json as ReturnType<typeof SendblueWebhookSchema.parse> };
+    }
+    return { ok: false };
   }
 
   verifyAndParseInbound(req: RawRequest): InboundParseResult {

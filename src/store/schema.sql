@@ -12,7 +12,7 @@ CREATE TABLE IF NOT EXISTS projects (
   id            TEXT PRIMARY KEY,
   seq           BIGSERIAL,
   owner_id      TEXT NOT NULL,
-  artifact_type TEXT NOT NULL CHECK (artifact_type IN ('slides','animation','app','mobile_app','game','document','spreadsheet','dataviz','design')),
+  artifact_type TEXT NOT NULL, -- validated in the app; new types added freely
   replit_ref    TEXT,
   title         TEXT,
   share_url     TEXT,
@@ -24,6 +24,9 @@ CREATE TABLE IF NOT EXISTS projects (
   updated_at    TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS projects_owner_idx ON projects (owner_id, created_at DESC);
+-- Drop the legacy artifact_type CHECK on already-created tables so newly added
+-- types (game/document/spreadsheet/dataviz/design) are accepted. Idempotent.
+ALTER TABLE projects DROP CONSTRAINT IF EXISTS projects_artifact_type_check;
 
 CREATE TABLE IF NOT EXISTS jobs (
   id               TEXT PRIMARY KEY,
